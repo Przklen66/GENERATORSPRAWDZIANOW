@@ -1,0 +1,603 @@
+﻿<Window x:Class="Generator_sprawdzianów.Views.PdfDesignerView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Generator_sprawdzianów.Views"
+        xmlns:conv="clr-namespace:Generator_sprawdzianów.Converters"
+        xmlns:models="clr-namespace:Generator_sprawdzianów.Models"
+        
+        mc:Ignorable="d"
+        Title="PdfDesignerView"
+        Height="900"
+        Width="1200"
+        WindowState="Maximized">
+
+    <Window.Resources>
+
+        <!-- KONWERTERY -->
+        <conv:PdfElementToLabelConverter x:Key="PdfElementToLabelConverter" />
+        <conv:AnswerLayoutDescriptionConverter x:Key="AnswerLayoutDescriptionConverter" />
+        <conv:TextAlignmentDescriptionConverter x:Key="TextAlignmentDescriptionConverter" />
+        <!-- ⭐ TREŚĆ ZADANIA – NIEBIESKI -->
+        <DataTemplate DataType="{x:Type models:TaskContentElement}">
+            <Border Background="#D0E7FF"
+            BorderBrush="#7FB3FF"
+            BorderThickness="1"
+            Padding="6"
+            CornerRadius="4"
+            Margin="3">
+                <TextBlock Text="{Binding Label}"
+                   FontWeight="Bold"
+                    />
+            </Border>
+        </DataTemplate>
+
+        <!-- ⭐ PDF – CZERWONY -->
+        <DataTemplate DataType="{x:Type models:PdfExternalPageElement}">
+            <Border Background="#FFCDD2"
+            BorderBrush="#E57373"
+            BorderThickness="1"
+            Padding="6"
+            CornerRadius="4"
+            Margin="3">
+                <TextBlock FontWeight="Bold">
+            <Run Text="PDF: " />
+            <Run Text="{Binding OriginalFileName}" />
+            <Run Text=" — strona " />
+            <Run Text="{Binding PageNumber}" />
+                </TextBlock>
+            </Border>
+        </DataTemplate>
+
+
+
+        <!-- ⭐ SEKCJA PYTAŃ – BIAŁY -->
+        <DataTemplate DataType="{x:Type models:QuestionSectionBlockElement}">
+            <Border Background="White"
+            BorderBrush="#CCCCCC"
+            BorderThickness="1"
+            Padding="6"
+            CornerRadius="4"
+            Margin="3">
+                <TextBlock Text="{Binding Label}"
+                   FontWeight="SemiBold" />
+            </Border>
+        </DataTemplate>
+
+
+        <!-- ⭐ SEPARATOR -->
+        <DataTemplate DataType="{x:Type models:SeparatorElement}">
+            <Border Background="#BEB5DB"
+            BorderBrush="#6600CC"
+            BorderThickness="1"
+            Padding="6"
+            CornerRadius="4"
+            Margin="3">
+                <TextBlock Text="{Binding Label}"
+                   FontWeight="SemiBold" />
+            </Border>
+        </DataTemplate>
+
+        <!-- ⭐ TEKST – ZIELONY -->
+        <DataTemplate DataType="{x:Type models:TextBlockElement}">
+            <Border Background="#DFFFE0"
+            BorderBrush="#A0DFA8"
+            BorderThickness="1"
+            Padding="6"
+            CornerRadius="4"
+            Margin="3">
+                <TextBlock Text="{Binding Label}"
+                   FontWeight="SemiBold" />
+            </Border>
+        </DataTemplate>
+
+
+        <!-- ⭐ OBRAZEK – ZIELONY -->
+        <DataTemplate DataType="{x:Type models:ImageBlockElement}">
+            <Border Background="#DFFFE0"
+            BorderBrush="#A0DFA8"
+            BorderThickness="1"
+            Padding="6"
+            CornerRadius="4"
+            Margin="3">
+                <TextBlock Text="{Binding Label}"
+                   FontWeight="SemiBold" />
+            </Border>
+        </DataTemplate>
+
+        <!-- ⭐ MARKER OTWARTEGO – SZARY -->
+        <DataTemplate DataType="{x:Type models:OpenTaskMarkerElement}">
+            <Border Background="#EEEEEE"
+            BorderBrush="#BBBBBB"
+            BorderThickness="1"
+            Padding="6"
+            CornerRadius="4"
+            Margin="3">
+                <TextBlock Text="{Binding Label}"
+                   FontWeight="SemiBold" />
+            </Border>
+        </DataTemplate>
+
+        <!-- TEMPLATE: TREŚĆ ZADANIA -->
+        <DataTemplate x:Key="TaskContentTemplate">
+            <StackPanel>
+                <TextBlock Text="Treść zadania"
+                           FontWeight="Bold"
+                           Margin="0 0 0 10" />
+
+                <StackPanel Orientation="Horizontal"
+                            Margin="0 0 0 10">
+                    <TextBlock Text="Numer zadania:"
+                               Width="150" />
+                    <TextBox Text="{Binding TaskNumber}"
+                             Width="60" />
+                </StackPanel>
+
+                <TextBlock Text="Treść:" />
+                <TextBox Text="{Binding Content}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Width="500"
+                         MaxWidth="500"
+                         HorizontalAlignment="Left"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ⭐ ZADANIE Z PODPUNKTAMI – ŻÓŁTY (PODGLĄD) -->
+        <DataTemplate DataType="{x:Type models:SubpointsTaskElement}">
+            <Border Background="#FFF9C4"
+            BorderBrush="#FBC02D"
+            BorderThickness="1"
+            Padding="6"
+            CornerRadius="4"
+            Margin="3">
+                <TextBlock Text="{Binding Label}"
+                   FontWeight="SemiBold" />
+            </Border>
+        </DataTemplate>
+
+        <!-- TEMPLATE: ZADANIE Z PODPUNKTAMI -->
+        <DataTemplate x:Key="SubpointsTaskTemplate">
+            <StackPanel Margin="10">
+
+                <TextBlock Text="Podpunkty:" FontWeight="Bold" Margin="0,0,0,5"/>
+
+                <ItemsControl ItemsSource="{Binding Subpoints}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True"
+                                     Margin="0,3,0,3"
+                                     TextWrapping="Wrap"
+                                     Width="500"
+                                     MaxWidth="500"
+                                     HorizontalAlignment="Left"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,10">
+                    <Button Content="Dodaj podpunkt"
+                    Command="{Binding DataContext.AddSubpointCommand,
+                                      RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+                    <Button Content="Usuń podpunkt"
+                    Margin="10,0,0,0"
+                    Command="{Binding DataContext.RemoveSubpointCommand,
+                                      RelativeSource={RelativeSource AncestorType=Window}}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBlock Text="Liczba podpunktów:" VerticalAlignment="Center"/>
+                    <TextBox Text="{Binding SubpointsToUse}" Width="40" Margin="10,0,0,0"/>
+                </StackPanel>
+
+                <CheckBox Content="Pomieszaj kolejność podpunktów"
+                  IsChecked="{Binding ShuffleSubpoints}"/>
+
+            </StackPanel>
+        </DataTemplate>
+
+
+        <!-- TEMPLATE: TEKST -->
+        <DataTemplate x:Key="TextBlockTemplate">
+            <StackPanel>
+
+                <TextBlock Text="Tekst"
+                           FontWeight="Bold"
+                           Margin="0 0 0 10" />
+
+                <!-- Pole tekstowe -->
+                <TextBox Text="{Binding Text}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Width="500"
+                         MaxWidth="500"
+                         HorizontalAlignment="Left"/>
+
+                <!-- Wyrównanie -->
+                <StackPanel Orientation="Horizontal"
+                            Margin="0 10 0 0">
+                    <TextBlock Text="Wyrównanie:"
+                               Width="150"
+                               VerticalAlignment="Center" />
+                    <ComboBox Width="200"
+                              ItemsSource="{Binding Source={x:Static models:TextAlignmentOptionEnum.Values}}"
+                              SelectedItem="{Binding Alignment, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={StaticResource TextAlignmentDescriptionConverter}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- Styl -->
+                <StackPanel Orientation="Horizontal"
+                            Margin="0 10 0 0">
+                    <CheckBox Content="Pogrubienie"
+                              IsChecked="{Binding Bold}"
+                              Margin="0 0 20 0" />
+                    <CheckBox Content="Kursywa"
+                              IsChecked="{Binding Italic}"
+                              Margin="0 0 20 0" />
+                    <CheckBox Content="Podkreślenie"
+                              IsChecked="{Binding Underline}" />
+                </StackPanel>
+
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- TEMPLATE: OBRAZEK -->
+        <DataTemplate x:Key="ImageBlockTemplate">
+            <StackPanel>
+                <TextBlock Text="Obrazek"
+                           FontWeight="Bold"
+                           Margin="0 0 0 10" />
+
+                <StackPanel Orientation="Horizontal">
+                    <TextBox Text="{Binding ImagePath}"
+                             Width="300"
+                             IsReadOnly="True" />
+                    <Button Content="Wybierz…"
+                            Margin="10 0 0 0"
+                            Command="{Binding DataContext.SelectImageCommand,
+                                              RelativeSource={RelativeSource AncestorType=Window}}" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- TEMPLATE: MARKER OTWARTEGO -->
+        <DataTemplate x:Key="OpenTaskMarkerTemplate">
+            <StackPanel>
+                <TextBlock Text="Marker zadania otwartego"
+                           FontWeight="Bold"
+                           Margin="0 0 0 10" />
+
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- TEMPLATE: SEKCJA PYTAŃ -->
+        <DataTemplate x:Key="QuestionSectionTemplate">
+            <StackPanel>
+
+                <TextBlock Text="Sekcja pytań"
+                           FontWeight="Bold"
+                           Margin="0 0 0 10" />
+
+                <!-- WYBÓR SEKCJI -->
+                <StackPanel Orientation="Horizontal"
+                            Margin="0 0 0 10">
+                    <TextBlock Text="Wybierz sekcję:"
+                               Width="150" />
+                    <ComboBox Width="250"
+                              ItemsSource="{Binding DataContext.AvailableSections,
+                                                    RelativeSource={RelativeSource AncestorType=Window}}"
+                              SelectedItem="{Binding Section}"
+                              DisplayMemberPath="DisplayName" />
+                </StackPanel>
+
+
+                <!-- LICZBA PYTAŃ -->
+                <StackPanel Orientation="Horizontal"
+                            Margin="0 0 0 10">
+                    <TextBlock Text="Liczba pytań*:"
+                               Width="150" />
+                    <TextBox Text="{Binding QuestionCount}"
+                             Width="60" />
+                </StackPanel>
+
+                <!-- LICZBA ODPOWIEDZI -->
+                <StackPanel Orientation="Horizontal"
+                            Margin="0 0 0 10">
+                    <TextBlock Text="Liczba odpowiedzi*:"
+                               Width="150" />
+                    <TextBox Text="{Binding AnswersLimit}"
+                             Width="60" />
+                </StackPanel>
+
+                <!-- OPCJE -->
+                <CheckBox Content="Pomieszaj kolejność pytań"
+                          IsChecked="{Binding AllowReorder}" />
+
+                <CheckBox Content="Pomieszaj odpowiedzi"
+                          IsChecked="{Binding ShuffleAnswers}" />
+
+                <CheckBox Content="Ukryj lewą kolumnę (dla zadań typu 'połącz')"
+                          IsChecked="{Binding HideLeftColumn}" />
+
+                <!-- NOWE CHECKBOXY DLA 'POŁĄCZ' -->
+                <CheckBox Content="Pomieszaj lewą kolumnę (dla zadań typu 'połącz')"
+                          IsChecked="{Binding ShuffleLeftColumn}" />
+
+                <CheckBox Content="Pomieszaj prawą kolumnę (dla zadań typu 'połącz')"
+                          IsChecked="{Binding ShuffleRightColumn}" />
+
+                <!-- STYL ODPOWIEDZI -->
+                <StackPanel Orientation="Horizontal"
+                            Margin="0 10 0 0">
+                    <TextBlock Text="Styl odpowiedzi:"
+                               Width="150"
+                               VerticalAlignment="Center" />
+                    <ComboBox Width="300"
+                              ItemsSource="{Binding Source={x:Static models:AnswerLayoutEnum.Values}}"
+                              SelectedItem="{Binding AnswerLayout, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={StaticResource AnswerLayoutDescriptionConverter}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- WYJAŚNIENIE -->
+                <TextBlock Foreground="Gray"
+                           FontSize="11"
+                           Margin="0 15 0 0"
+                           TextWrapping="Wrap">
+                    <Run Text="* - liczba pytań nie jest uwzględniana w zadaniach typu 'połącz';" />
+                    <LineBreak />
+                    <Run Text="* - liczba odpowiedzi nie jest uwzględniana w zadaniach typu 'połącz' i 'prawda/fałsz'" />
+                </TextBlock>
+
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- TEMPLATE: SEPARATOR -->
+        <DataTemplate x:Key="SeparatorTemplate">
+            <StackPanel>
+                <TextBlock Text="Separator"
+                   FontWeight="Bold"
+                   Margin="0 0 0 10" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- SELECTOR -->
+        <local:PdfElementTemplateSelector x:Key="ElementSelector"
+                                          TaskContentTemplate="{StaticResource TaskContentTemplate}"
+                                          TextBlockTemplate="{StaticResource TextBlockTemplate}"
+                                          ImageBlockTemplate="{StaticResource ImageBlockTemplate}"
+                                          OpenTaskMarkerTemplate="{StaticResource OpenTaskMarkerTemplate}"
+                                          QuestionSectionTemplate="{StaticResource QuestionSectionTemplate}"
+                                          SeparatorTemplate="{StaticResource SeparatorTemplate}"
+                                          SubpointsTaskTemplate="{StaticResource SubpointsTaskTemplate}" />
+
+
+    </Window.Resources>
+
+    <!-- GŁÓWNY SCROLLVIEWER -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Auto">
+        <Grid Margin="20">
+            <Grid.ColumnDefinitions>
+                <!-- Kolumna 1: nagłówek PDF (stała szerokość) -->
+                <ColumnDefinition Width="350" />
+                <!-- Kolumna 2: lista elementów (stała szerokość) -->
+                <ColumnDefinition Width="350" />
+                <!-- Kolumna 3: edytor elementu (reszta) -->
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- KOLUMNA 1: NAGŁÓWEK PDF -->
+            <StackPanel Grid.Column="0"
+                        Margin="0 0 20 0"
+                        HorizontalAlignment="Left">
+
+                <TextBlock Text="Nagłówek PDF"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Margin="0 0 0 20" />
+
+                <!-- Sygnatura -->
+                <TextBlock Text="Sygnatura:"
+                           Margin="0 0 0 3" />
+                <TextBox Text="{Binding Project.PdfSettings.Header.Signature}"
+                         Width="250"
+                         CharacterCasing="Upper"
+                         HorizontalAlignment="Left"
+                         Margin="0 0 0 10" />
+
+                <!-- Przedmiot -->
+                <TextBlock Text="Przedmiot:"
+                           Margin="0 0 0 3" />
+                <TextBox Text="{Binding Project.PdfSettings.Header.Subject}"
+                         Width="250"
+                         HorizontalAlignment="Left"
+                         MaxWidth="250"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Margin="0 0 0 10" />
+
+                <!-- Zakres -->
+                <TextBlock Text="Zakres:"
+                           Margin="0 0 0 3" />
+                <TextBox Text="{Binding Project.PdfSettings.Header.Scope}"
+                         Width="250"
+                         MaxWidth="250"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         HorizontalAlignment="Left"
+                         Margin="0 0 0 10" />
+
+                <!-- Liczba punktów -->
+                <TextBlock Text="Liczba punktów:"
+                           Margin="0 0 0 3" />
+                <TextBox Text="{Binding Project.PdfSettings.Header.Points}"
+                         Width="80"
+                         HorizontalAlignment="Left"
+                         Margin="0 0 0 10" />
+
+                <!-- Czas pracy -->
+                <TextBlock Text="Czas pracy:"
+                           Margin="0 0 0 3" />
+                <TextBox Text="{Binding Project.PdfSettings.Header.Time}"
+                         Width="80"
+                         HorizontalAlignment="Left"
+                         Margin="0 0 0 10" />
+
+                <!-- Uwagi -->
+                <TextBlock Text="Uwagi:"
+                           Margin="0 0 0 3" />
+                <TextBox Text="{Binding Project.PdfSettings.Header.Notes}"
+                         Width="250"
+                         MaxWidth="250"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         HorizontalAlignment="Left"
+                         Margin="0 0 0 10" />
+
+                <!-- Rozmiar czcionki -->
+                <TextBlock Text="Rozmiar czcionki:"
+                           Margin="0 10 0 3" />
+                <TextBox Width="80"
+                         Text="{Binding Project.PdfSettings.FontSize, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Left"
+                         Margin="0 0 0 10" />
+
+                <!-- SPOSÓB NUMERACJI ZADAŃ -->
+                <TextBlock Text="Sposób numeracji zadań:"
+                           Margin="0 10 0 3" />
+                <ComboBox Width="250"
+                          HorizontalAlignment="Left"
+                          SelectedValue="{Binding Project.PdfSettings.NumberingMode, Mode=TwoWay}"
+                          SelectedValuePath="Tag"
+                          Margin="0 0 0 10">
+                    <ComboBoxItem Content="Zadania i podpunkty do zadań"
+                                  Tag="TasksAndSubtasks" />
+                    <ComboBoxItem Content="Numeracja ciągła"
+                                  Tag="Continuous" />
+                </ComboBox>
+
+                <!-- LICZBA STRON JEDNEGO WARIANTU -->
+                <TextBlock Margin="0 10 0 0"
+                           FontWeight="Bold"
+                           Foreground="DarkGreen"
+                           Text="{Binding EstimatedPagesPerVariant, StringFormat='Liczba stron jednego wariantu: {0}'}" />
+                <Button Content="Aktualizuj przewidywaną liczbę stron"
+                        Command="{Binding UpdatePageCountCommand}"
+                        Margin="0 5 10 0"
+                        Width="250" />
+                
+                <StackPanel Orientation="Vertical"
+                            Margin="0 30 0 0">
+                    <Button Content="Zapisz"
+                            Command="{Binding SaveFromDesignerCommand}"
+                            Width="250"
+                            Margin="0 0 10 10" />
+                    
+                    <Button Content="Zapisz projekt jako..."
+                            Command="{Binding SaveAsFromDesignerCommand}"
+                            Width="250"
+                            Margin="0 0 10 10" />
+                    
+                    <Button Content="Generuj PDF i CSV"
+                            Command="{Binding GeneratePdfCommand}"
+                            Width="250"
+                            Margin="0 0 10 10" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- KOLUMNA 2: LISTA ELEMENTÓW PDF -->
+            <StackPanel Grid.Column="1"
+                        Margin="0 0 20 0">
+                <TextBlock Text="Elementy PDF"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Margin="0 0 0 10" />
+
+                <ListBox ItemsSource="{Binding Project.PdfSettings.Elements}"
+         SelectedItem="{Binding SelectedElement}"
+         Height="400"
+         PreviewMouseLeftButtonDown="ListBox_PreviewMouseLeftButtonDown"
+         PreviewMouseMove="ListBox_PreviewMouseMove"
+         AllowDrop="True"
+         PreviewDrop="ListBox_Drop">
+                </ListBox>
+
+                <!-- GÓRA / DÓŁ / USUŃ -->
+                <StackPanel Orientation="Horizontal"
+                            Margin="0 10 0 0"
+                            HorizontalAlignment="Center">
+                    
+                    <Button Content="▲"
+                            Width="40"
+                            Command="{Binding MoveElementUpCommand}" />
+                    
+                    <Button Content="▼"
+                            Width="40"
+                            Margin="5 0 0 0"
+                            Command="{Binding MoveElementDownCommand}" />
+                    
+                    <Button Content="Usuń"
+                            Width="80"
+                            Margin="10 0 0 0"
+                            Command="{Binding DeleteElementCommand}" />
+                </StackPanel>
+
+                <!-- PRZYCISKI DODAWANIA -->
+                <Button Content="Dodaj treść zadania"
+                        Command="{Binding AddTaskContentCommand}"
+                        Margin="0 15 0 0" />
+
+                <Button Content="Dodaj sekcję pytań"
+                        Command="{Binding AddSectionElementCommand}"
+                        Margin="0 5 0 0" />
+
+                <Button Content="Dodaj tekst"
+                        Command="{Binding AddTextElementCommand}"
+                        Margin="0 5 0 0" />
+                
+                <Button Content="Dodaj podpunkty (bez eksportu do .csv)"
+                        Margin="0,5,0,0"
+                        Command="{Binding AddSubpointsTaskCommand}" />
+                
+                <Button Content="Dodaj obrazek"
+                        Command="{Binding AddImageElementCommand}"
+                        Margin="0 5 0 0" />
+
+                <Button Content="Dodaj separator"
+                        Command="{Binding AddSeparatorElementCommand}"
+                        Margin="0 5 0 0"/>
+
+                <Button Content="Dodaj marker zadania otwartego"
+                        Command="{Binding AddOpenTaskMarkerCommand}"
+                        Margin="0 5 0 0" />
+
+                <Button Content="Dodaj zewnętrzną stronę PDF"
+                        Command="{Binding InsertPdfCommand}"
+                        Margin="0 5 0 0" />
+               
+
+                <!-- ZAPIS / GENERUJ PDF -->
+                
+            </StackPanel>
+
+            <!-- KOLUMNA 3: EDYTOR ELEMENTU -->
+            <ContentControl Grid.Column="2"
+                            Margin="20 0 0 0"
+                            Content="{Binding SelectedElement}"
+                            ContentTemplateSelector="{StaticResource ElementSelector}" />
+        </Grid>
+    </ScrollViewer>
+</Window>

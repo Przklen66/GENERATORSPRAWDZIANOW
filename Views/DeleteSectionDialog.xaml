@@ -1,0 +1,29 @@
+﻿<Window x:Class="Generator_sprawdzianów.Views.DeleteSectionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Usuń sekcję"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="20">
+        <TextBlock Text="Co zrobić z pytaniami powiązanymi z sekcją?"
+                   TextWrapping="Wrap"
+                   Margin="0 0 0 20"/>
+
+        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+            <Button Content="Usuń"
+                    Width="200"
+                    Margin="0 0 0 10"
+                    Click="Delete_Click"/>
+
+            <Button Content="Przenieś do archiwum"
+                    Width="200"
+                    Margin="0 0 0 10"
+                    Click="Archive_Click"/>
+
+            <Button Content="Anuluj"
+                    Width="200"
+                    Click="Cancel_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

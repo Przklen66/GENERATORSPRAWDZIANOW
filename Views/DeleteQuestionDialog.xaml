@@ -1,0 +1,17 @@
+﻿<Window x:Class="Generator_sprawdzianów.Views.DeleteQuestionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Usuń pytanie"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="20">
+        <TextBlock Text="Czy na pewno chcesz usunąć to pytanie?"
+                   Margin="0 0 0 20"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Usuń" Width="80" Margin="0 0 10 0" Click="Delete_Click"/>
+            <Button Content="Anuluj" Width="80" Click="Cancel_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
